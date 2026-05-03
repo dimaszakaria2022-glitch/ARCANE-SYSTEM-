@@ -1,0 +1,22 @@
+{
+  "name": "Arcane Fitness System",
+  "short_name": "ArcaneFit",
+  "description": "Grimoire Latihan Harian untuk menempa fisik dan jiwa.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080c12",
+  "theme_color": "#c9a84c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

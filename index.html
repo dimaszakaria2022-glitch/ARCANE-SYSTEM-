@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcane Fitness System — Dimas Zakariyah</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080c12">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=IM+Fell+English:ital@0;1&family=Philosopher:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ============================================
+     ROOT VARIABLES & BASE
+  ============================================ */
+  :root {
+    --obsidian: #080c12;
+    --deep-slate: #0d1520;
+    --slate: #121e30;
+    --panel-bg: rgba(8, 18, 35, 0.75);
+    --panel-border: rgba(180, 140, 60, 0.35);
+    --gold: #c9a84c;
+    --gold-bright: #f0c060;
+    --gold-glow: rgba(201, 168, 76, 0.8);
+    --mystic-blue: #4ab3d4;
+    --mystic-blue-glow: rgba(74, 179, 212, 0.7);
+    --combat-red: #e05a2b;
+    --combat-orange: #f08030;
+    --recovery-green: #3ac9a0;
+    --recovery-teal: #2af0d0;
+    --text-primary: #e8dcc8;
+    --text-muted: #8a7a60;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Philosopher', serif;
+    background: var(--obsidian);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ============================================
+     ANIMATED BACKGROUND — MYSTIC COSMOS
+  ============================================ */
+  .cosmos-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .stars-layer {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 10% 20%, rgba(200,180,120,0.8) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 25% 65%, rgba(180,200,220,0.7) 0%, transparent 100%),
+      radial-gradient(2px 2px at 40% 10%, rgba(240,192,96,0.9) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 60% 80%, rgba(180,200,220,0.6) 0%, transparent 100%),
+      radial-gradient(2px 2px at 75% 35%, rgba(200,180,120,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 55%, rgba(180,200,220,0.7) 0%, transparent 100%);
+    animation: starPulse 6s ease-in-out infinite alternate;
+  }
+
+  @keyframes starPulse {
+    0% { opacity: 0.5; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1.02); }
+  }
+
+  .atmosphere {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(20, 40, 80, 0.8) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 0% 100%, rgba(30, 20, 50, 0.6) 0%, transparent 60%),
+      linear-gradient(180deg, #04080f 0%, #080c14 40%, #0a1018 100%);
+  }
+
+  .mist-particle {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(40px);
+    opacity: 0;
+    animation: mistFloat linear infinite;
+  }
+  .mist-particle:nth-child(1) { width: 300px; height: 150px; background: rgba(74, 179, 212, 0.06); left: -10%; top: 20%; animation-duration: 25s; }
+  .mist-particle:nth-child(2) { width: 400px; height: 200px; background: rgba(201, 168, 76, 0.05); left: 20%; top: 60%; animation-duration: 35s; animation-delay: -10s; }
+
+  @keyframes mistFloat {
+    0% { transform: translateX(-100px) translateY(20px) scale(0.8); opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateX(200px) translateY(-50px) scale(1.2); opacity: 0; }
+  }
+
+  .bg-rune-circle {
+    position: fixed;
+    width: 800px; height: 800px;
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border: 2px solid rgba(201, 168, 76, 0.05);
+    box-shadow: 0 0 50px rgba(74, 179, 212, 0.05);
+    animation: bgRuneRotate 100s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes bgRuneRotate { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  /* ============================================
+     MAIN LAYOUT & PANELS
+  ============================================ */
+  .app-wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  .panel {
+    background: var(--panel-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 20px;
+    position: relative;
+    box-shadow: 0 0 40px rgba(0,0,0,0.8), inset 0 0 20px rgba(201, 168, 76, 0.05);
+    overflow: hidden;
+  }
+  .panel::before, .panel::after { content: ''; position: absolute; width: 20px; height: 20px; border-color: var(--gold); border-style: solid; opacity: 0.8; }
+  .panel::before { top: 6px; left: 6px; border-width: 2px 0 0 2px; }
+  .panel::after  { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; }
+  .panel-corner-tr { position:absolute; top:6px; right:6px; width:20px; height:20px; border-color:var(--gold); border-style:solid; border-width:2px 2px 0 0; opacity:0.8; }
+  .panel-corner-bl { position:absolute; bottom:6px; left:6px; width:20px; height:20px; border-color:var(--gold); border-style:solid; border-width:0 0 2px 2px; opacity:0.8; }
+  .panel-line { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.8; }
+
+  /* ============================================
+     HEADER & TEXT EFFECTS
+  ============================================ */
+  .header-panel { text-align: center; }
+  .system-label { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.5em; color: var(--mystic-blue); text-transform: uppercase; margin-bottom: 10px; animation: labelGlow 2s infinite alternate; }
+  @keyframes labelGlow { from { text-shadow: 0 0 10px var(--mystic-blue-glow); } to { text-shadow: 0 0 20px var(--mystic-blue-glow), 0 0 40px #fff; } }
+
+  .player-name { font-family: 'Cinzel Decorative', serif; font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 700; color: var(--gold-bright); text-shadow: 0 0 30px var(--gold-glow); letter-spacing: 0.1em; animation: nameAurora 3s infinite alternate; }
+  @keyframes nameAurora { from { text-shadow: 0 0 20px var(--gold-glow); } to { text-shadow: 0 0 50px var(--gold-bright), 0 0 80px rgba(255,255,255,0.5); } }
+  .status-bracket { color: var(--mystic-blue); }
+
+  .rank-level-row { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 20px; flex-wrap: wrap; }
+  .rank-badge { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .rank-label { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.3em; color: var(--text-muted); }
+  .rank-value, .level-value { font-family: 'Cinzel', serif; font-size: 1.8rem; font-weight: 900; line-height: 1; }
+  .rank-value { color: var(--gold-bright); text-shadow: 0 0 20px var(--gold-glow); }
+  .level-value { color: var(--mystic-blue); text-shadow: 0 0 20px var(--mystic-blue-glow); }
+
+  /* EXP BAR */
+  .exp-container { margin-top: 25px; }
+  .exp-label-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .exp-label { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.3em; color: var(--text-muted); }
+  .exp-numbers { font-family: 'Cinzel', serif; font-size: 0.8rem; color: var(--gold); font-weight: bold; }
+  .exp-bar-outer { height: 24px; background: rgba(0,0,0,0.8); border: 1px solid var(--gold); border-radius: 4px; position: relative; box-shadow: inset 0 0 10px #000, 0 0 15px rgba(201,168,76,0.2); overflow: hidden; }
+  .exp-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #8a4a00, #f0c060, #fff); background-size: 200% 100%; animation: liquidFlow 2s linear infinite; box-shadow: 0 0 20px var(--gold-bright); transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
+  @keyframes liquidFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+  /* ============================================
+     ATTRIBUTES
+  ============================================ */
+  .attributes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .attr-card { background: rgba(0,0,0,0.5); border: 1px solid rgba(201,168,76,0.3); border-radius: 4px; padding: 16px; display: flex; flex-direction: column; gap: 10px; transition: all 0.3s; }
+  .attr-card:hover { transform: translateY(-2px); border-color: var(--gold-bright); box-shadow: 0 0 20px var(--gold-glow); }
+  .attr-header { display: flex; align-items: center; justify-content: space-between; }
+  .attr-rune { font-size: 1.6rem; animation: runeFlicker 3s infinite alternate; }
+  .attr-name { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.3em; color: var(--text-muted); }
+  .attr-value { font-family: 'Cinzel', serif; font-size: 2rem; font-weight: 900; }
+  .attr-bar-track { height: 6px; background: rgba(0,0,0,0.7); border-radius: 3px; overflow: hidden; }
+  .attr-bar-fill { height: 100%; border-radius: 3px; transition: width 1s; }
+
+  .attr-card.str .attr-bar-fill { background: linear-gradient(90deg, #c0392b, #ff4757); box-shadow: 0 0 10px #ff4757; }
+  .attr-card.agi .attr-bar-fill { background: linear-gradient(90deg, #27ae60, #2ed573); box-shadow: 0 0 10px #2ed573; }
+  .attr-card.end .attr-bar-fill { background: linear-gradient(90deg, #2980b9, #1e90ff); box-shadow: 0 0 10px #1e90ff; }
+  .attr-card.vit .attr-bar-fill { background: linear-gradient(90deg, #8e44ad, #a29bfe); box-shadow: 0 0 10px #a29bfe; }
+  .attr-card.str .attr-value { color: #ff4757; text-shadow: 0 0 15px #ff4757; }
+  .attr-card.agi .attr-value { color: #2ed573; text-shadow: 0 0 15px #2ed573; }
+  .attr-card.end .attr-value { color: #1e90ff; text-shadow: 0 0 15px #1e90ff; }
+  .attr-card.vit .attr-value { color: #a29bfe; text-shadow: 0 0 15px #a29bfe; }
+
+  /* ============================================
+     QUEST LIST & CHECKBOXES
+  ============================================ */
+  .section-title { font-family: 'Cinzel', serif; font-size: 0.8rem; letter-spacing: 0.4em; color: var(--gold); text-align: center; margin: 30px 0 15px; display: flex; align-items: center; gap: 15px; text-shadow: 0 0 10px var(--gold-glow); }
+  .section-title::before, .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+  .quest-list { list-style: none; display: flex; flex-direction: column; gap: 16px; margin-bottom: 30px; }
+  .quest-item { display: flex; align-items: center; gap: 18px; cursor: pointer; padding: 16px; background: rgba(0,0,0,0.4); border: 1px solid rgba(201,168,76,0.2); border-radius: 6px; transition: all 0.3s; position: relative; overflow: hidden; }
+  .quest-item:hover { background: rgba(201,168,76,0.1); border-color: var(--gold); transform: scale(1.01); box-shadow: 0 0 15px rgba(201,168,76,0.2); }
+
+  .quest-item.completed { background: rgba(201,168,76,0.15); border-color: var(--gold-bright); box-shadow: 0 0 20px rgba(201,168,76,0.3); animation: pulseGlow 2s infinite alternate; }
+  @keyframes pulseGlow { from { box-shadow: 0 0 10px rgba(201,168,76,0.2); } to { box-shadow: 0 0 25px rgba(201,168,76,0.5); } }
+
+  .magic-seal { width: 48px; height: 48px; position: relative; display: flex; align-items: center; justify-content: center; }
+  .seal-outer { width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(201,168,76,0.5); position: absolute; animation: sealRotateSlow 10s linear infinite; }
+  .seal-outer::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1px dashed rgba(201,168,76,0.3); }
+  .seal-inner { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(201,168,76,0.5); display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.6); color: rgba(201,168,76,0.4); font-size: 0.8rem; z-index: 1; transition: all 0.3s; }
+  
+  .quest-item.completed .seal-outer { border-color: var(--gold-bright); box-shadow: 0 0 20px var(--gold-glow); animation: sealBurn 0.5s ease-out forwards, sealRotateFast 2s linear infinite; }
+  .quest-item.completed .seal-inner { background: radial-gradient(circle, var(--gold-glow), transparent); border-color: #fff; color: #fff; text-shadow: 0 0 10px #fff; font-size: 1.2rem; transform: scale(1.2); }
+  @keyframes sealBurn { 0% { transform: scale(1); } 50% { transform: scale(1.4); box-shadow: 0 0 50px #fff; } 100% { transform: scale(1); } }
+  @keyframes sealRotateFast { to { transform: rotate(360deg); } }
+
+  .quest-name { font-family: 'Cinzel', serif; font-size: 0.9rem; font-weight: 700; color: var(--text-primary); transition: all 0.3s; }
+  .quest-item.completed .quest-name { color: var(--gold-bright); text-shadow: 0 0 15px var(--gold-glow); }
+  .quest-detail { font-size: 0.75rem; color: var(--text-muted); font-style: italic; margin-top: 4px; }
+  .quest-exp { font-family: 'Cinzel', serif; font-size: 0.8rem; color: var(--gold-bright); font-weight: bold; text-shadow: 0 0 10px var(--gold-glow); }
+
+  /* ============================================
+     CLAIM BUTTON — MAGIC BURST
+  ============================================ */
+  .claim-btn-wrapper { display: flex; justify-content: center; margin-top: 20px; position: relative; }
+  .claim-btn { position: relative; width: 220px; height: 220px; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s; outline: none; }
+  .claim-btn:disabled { cursor: not-allowed; opacity: 0.3; filter: grayscale(1); }
+  .claim-btn:not(:disabled):hover { transform: scale(1.1); }
+  .claim-btn:not(:disabled):hover .seal-ring-1 { box-shadow: 0 0 60px var(--gold-glow); border-color: #fff; }
+
+  .seal-ring-1 { position: absolute; width: 200px; height: 200px; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 0 20px var(--gold-glow); animation: sealRingRotate 10s linear infinite; }
+  .seal-ring-2 { position: absolute; width: 170px; height: 170px; border-radius: 50%; border: 2px dashed rgba(201,168,76,0.8); animation: sealRingRotate 7s linear infinite reverse; }
+  .seal-ring-3 { position: absolute; width: 130px; height: 130px; border-radius: 50%; border: 2px solid rgba(201,168,76,0.5); animation: sealRingRotate 5s linear infinite; }
+  @keyframes sealRingRotate { to { transform: rotate(360deg); } }
+
+  .seal-center { width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle, #2a1f0a, #0a0802); border: 2px solid var(--gold-bright); display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 0 30px #000, 0 0 30px var(--gold-glow); z-index: 1; }
+  .seal-icon { font-size: 1.8rem; text-shadow: 0 0 15px var(--gold-bright); color: #fff; }
+  .seal-text { font-family: 'Cinzel', serif; font-size: 0.6rem; font-weight: bold; letter-spacing: 0.2em; color: var(--gold-bright); text-align: center; margin-top: 5px; }
+
+  /* Magic Shockwave */
+  .magic-shockwave {
+    position: fixed; top: 50%; left: 50%; width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(201,168,76,0.4) 40%, transparent 100%);
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: none; z-index: 999;
+    animation: shockwaveAnim 1.2s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+  }
+  @keyframes shockwaveAnim {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; box-shadow: 0 0 100px #fff; }
+    100% { transform: translate(-50%, -50%) scale(300); opacity: 0; }
+  }
+
+  /* ============================================
+     MODAL / REVELATION (EPIC)
+  ============================================ */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; overflow: hidden; }
+  .modal-overlay.active { display: flex; animation: overlayIn 0.5s ease-out; }
+  
+  /* God Rays */
+  .god-rays { position: absolute; top: 50%; left: 50%; width: 200vw; height: 200vw; background: repeating-conic-gradient(from 0deg, rgba(255, 215, 0, 0.15) 0deg, transparent 15deg, rgba(255, 215, 0, 0.15) 30deg); transform: translate(-50%, -50%); animation: spinRays 30s linear infinite; z-index: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity 1s; }
+  .modal-overlay.active .god-rays { opacity: 1; }
+  @keyframes spinRays { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  .revelation-box { background: linear-gradient(135deg, rgba(15,12,5,0.95), rgba(5,8,15,0.95)); border: 2px solid var(--gold-bright); border-radius: 8px; padding: 40px; max-width: 450px; width: 100%; text-align: center; position: relative; z-index: 2; box-shadow: 0 0 100px rgba(201,168,76,0.6), inset 0 0 50px rgba(201,168,76,0.2); animation: revelationEpicIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  @keyframes revelationEpicIn { 0% { transform: scale(0.3) translateY(100px); opacity: 0; filter: brightness(3); } 100% { transform: scale(1) translateY(0); opacity: 1; filter: brightness(1); } }
+
+  .revelation-icon { font-size: 4rem; display: block; animation: floatIcon 2s ease-in-out infinite alternate; text-shadow: 0 0 30px #fff, 0 0 60px var(--gold-bright); margin-bottom: 20px; }
+  @keyframes floatIcon { from { transform: translateY(-10px); } to { transform: translateY(10px); } }
+
+  .revelation-title { font-family: 'Cinzel', serif; font-size: 0.8rem; letter-spacing: 0.5em; color: var(--gold); text-transform: uppercase; margin-bottom: 10px; }
+  .revelation-main { font-family: 'Cinzel Decorative', serif; font-size: 1.5rem; font-weight: bold; color: #fff; text-shadow: 0 0 20px var(--gold-glow), 0 0 40px #fff; margin-bottom: 25px; line-height: 1.4; }
+  
+  .revelation-rewards { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; }
+  .reward-chip { background: linear-gradient(45deg, rgba(201,168,76,0.2), rgba(201,168,76,0.4)); border: 1px solid var(--gold-bright); border-radius: 4px; padding: 8px 16px; font-family: 'Cinzel', serif; font-size: 0.8rem; font-weight: bold; color: #fff; text-shadow: 0 0 10px var(--gold-bright); box-shadow: 0 0 15px rgba(201,168,76,0.4); animation: chipPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) backwards; }
+  .reward-chip:nth-child(2) { animation-delay: 0.2s; } .reward-chip:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes chipPop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+
+  .revelation-note { font-family: 'IM Fell English', serif; font-style: italic; font-size: 1rem; color: var(--text-primary); text-shadow: 0 0 10px rgba(255,255,255,0.5); margin-bottom: 30px; }
+  
+  .modal-close-btn { font-family: 'Cinzel', serif; font-size: 0.9rem; font-weight: bold; letter-spacing: 0.2em; color: #000; background: linear-gradient(90deg, var(--gold), var(--gold-bright)); border: none; padding: 12px 40px; cursor: pointer; border-radius: 4px; transition: all 0.3s; box-shadow: 0 0 20px var(--gold-glow); text-transform: uppercase; }
+  .modal-close-btn:hover { transform: scale(1.05); box-shadow: 0 0 40px var(--gold-bright), 0 0 60px #fff; background: #fff; }
+
+  /* ============================================
+     RESPONSIVE
+  ============================================ */
+  @media (max-width: 600px) {
+    .attributes-grid { grid-template-columns: 1fr; }
+    .claim-btn { width: 180px; height: 180px; }
+    .seal-ring-1 { width: 160px; height: 160px; }
+    .seal-ring-2 { width: 130px; height: 130px; }
+    .seal-ring-3 { width: 100px; height: 100px; }
+    .seal-center { width: 80px; height: 80px; }
+    .revelation-box { padding: 30px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<audio id="sfx-check" src="https://actions.google.com/sounds/v1/magic/fairy_dust.ogg" preload="auto"></audio>
+<audio id="sfx-claim" src="https://actions.google.com/sounds/v1/magic/magic_chime_chord.ogg" preload="auto"></audio>
+<audio id="bgm-revelation" src="https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3?filename=epic-hollywood-trailer-9489.mp3" preload="auto"></audio>
+
+<div class="cosmos-bg">
+  <div class="atmosphere"></div>
+  <div class="stars-layer"></div>
+  <div class="mist-particle"></div>
+  <div class="mist-particle"></div>
+</div>
+<div class="bg-rune-circle"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="god-rays"></div>
+  <div class="revelation-box" id="revelationBox">
+    <span class="revelation-icon">✧</span>
+    <div class="revelation-title">— Pewahyuan Terbuka —</div>
+    <div class="revelation-main" id="modalTitle">Ujian Harian Diselesaikan!</div>
+    <div class="revelation-rewards" id="modalRewards"></div>
+    <div class="revelation-note" id="modalNote">"Para leluhur menyaksikan. Kekuatanmu tumbuh."</div>
+    <button class="modal-close-btn" onclick="closeModal()">Terima Anugerah</button>
+  </div>
+</div>
+
+<div class="app-wrapper" id="appWrapper">
+  <div class="panel header-panel">
+    <div class="panel-line"></div>
+    <div class="panel-corner-tr"></div>
+    <div class="panel-corner-bl"></div>
+
+    <div class="system-label">◈ Arcane Fitness System ◈</div>
+    <div class="player-name">
+      <span class="status-bracket">[</span> Dimas Zakariyah <span class="status-bracket">]</span>
+    </div>
+
+    <div class="rank-level-row">
+      <div class="rank-badge">
+        <span class="rank-label">Rank</span>
+        <span class="rank-value" id="rankDisplay">F-Class</span>
+      </div>
+      <div class="rank-badge">
+        <span class="rank-label">Level</span>
+        <span class="level-value" id="levelDisplay">Lv. 1</span>
+      </div>
+      <div class="rank-badge">
+        <span class="rank-label">Quest Selesai</span>
+        <span class="rank-value" id="questCount" style="color: #fff;">0</span>
+      </div>
+    </div>
+
+    <div class="exp-container">
+      <div class="exp-label-row">
+        <span class="exp-label">Energi Jiwa (EXP)</span>
+        <span class="exp-numbers" id="expNumbers">0 / 100</span>
+      </div>
+      <div class="exp-bar-outer">
+        <div class="exp-bar-fill" id="expBarFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Grimoire Atribut</div>
+  <div class="panel">
+    <div class="panel-line"></div>
+    <div class="attributes-grid">
+      <div class="attr-card str">
+        <div class="attr-header"><span class="attr-rune">⚔</span><span class="attr-name">STR</span></div>
+        <div class="attr-value" id="strVal">10</div>
+        <div class="attr-bar-track"><div class="attr-bar-fill" id="strBar"></div></div>
+      </div>
+      <div class="attr-card agi">
+        <div class="attr-header"><span class="attr-rune">☿</span><span class="attr-name">AGI</span></div>
+        <div class="attr-value" id="agiVal">10</div>
+        <div class="attr-bar-track"><div class="attr-bar-fill" id="agiBar"></div></div>
+      </div>
+      <div class="attr-card end">
+        <div class="attr-header"><span class="attr-rune">🜂</span><span class="attr-name">END</span></div>
+        <div class="attr-value" id="endVal">10</div>
+        <div class="attr-bar-track"><div class="attr-bar-fill" id="endBar"></div></div>
+      </div>
+      <div class="attr-card vit">
+        <div class="attr-header"><span class="attr-rune">♥</span><span class="attr-name">VIT</span></div>
+        <div class="attr-value" id="vitVal">10</div>
+        <div class="attr-bar-track"><div class="attr-bar-fill" id="vitBar"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Ujian Harian</div>
+  <div class="panel" id="questPanel">
+    <div class="panel-line"></div>
+    <div id="combatSection">
+      <ul class="quest-list" id="questList"></ul>
+      <div class="claim-btn-wrapper">
+        <button class="claim-btn" id="claimBtn" disabled onclick="claimQuest()">
+          <div class="seal-ring-1"></div>
+          <div class="seal-ring-2"></div>
+          <div class="seal-ring-3"></div>
+          <div class="seal-center">
+            <span class="seal-icon">🔮</span>
+            <span class="seal-text">KLAIM<br>ENERGI</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // Audio Elements
+  const sfxCheck = document.getElementById('sfx-check');
+  const sfxClaim = document.getElementById('sfx-claim');
+  const bgmModal = document.getElementById('bgm-revelation');
+
+  // Konfigurasi Volume
+  sfxCheck.volume = 0.6;
+  sfxClaim.volume = 1.0;
+  bgmModal.volume = 1.0; // Volume maksimal untuk musik megah
+
+  const STORAGE_KEY = 'arcane_fitness_v3';
+  const EXP_PER_LEVEL = 100;
+  const DAY = new Date().getDay();
+  const IS_COMBAT = [0, 2, 4, 5].includes(DAY);
+
+  const TODAY_QUESTS = IS_COMBAT ? [
+    { name: 'Plank', detail: 'Tahan sekuat batu karang', spec: '3 Set', exp: 10 },
+    { name: 'Knee Push-Up', detail: 'Tempa otot besimu', spec: '10 Rep × 3 Set', exp: 12 },
+    { name: 'Squat Jump', detail: 'Ledakkan kakimu', spec: '30 Rep, 1 Set', exp: 10 },
+    { name: 'Wall Plank', detail: 'Berdiri teguh', spec: '30 Detik, 1 Set', exp: 8 },
+    { name: 'Sit-Up', detail: 'Tempa inti jiwamu', spec: '30 Rep, 1 Set', exp: 10 }
+  ] : [];
+
+  let state = { level: 1, currentExp: 0, questsDone: 0, str: 10, agi: 10, end: 10, vit: 10, lastClaimDate: null, todayChecks: [] };
+
+  function init() {
+    let saved = localStorage.getItem(STORAGE_KEY);
+    if(saved) Object.assign(state, JSON.parse(saved));
+    if(state.lastClaimDate !== new Date().toDateString() || state.todayChecks.length !== TODAY_QUESTS.length) {
+      state.todayChecks = Array(TODAY_QUESTS.length).fill(false);
+    }
+    renderStats();
+    buildQuestListDOM();
+    updateClaimBtn();
+  }
+
+  function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  function buildQuestListDOM() {
+    const ul = document.getElementById('questList');
+    ul.innerHTML = '';
+    TODAY_QUESTS.forEach((q, i) => {
+      let isChecked = state.todayChecks[i];
+      let cls = isChecked ? 'quest-item completed' : 'quest-item';
+      let icon = isChecked ? '✔' : '✦';
+      ul.innerHTML += `
+        <li class="${cls}" id="q${i}" onclick="toggleQuest(${i})">
+          <div class="magic-seal">
+            <div class="seal-outer"></div>
+            <div class="seal-inner" id="seal${i}">${icon}</div>
+          </div>
+          <div style="flex:1;">
+            <div class="quest-name">${q.name}</div>
+            <div class="quest-detail">${q.detail} | ${q.spec}</div>
+          </div>
+          <div class="quest-exp">+${q.exp} EXP</div>
+        </li>`;
+    });
+  }
+
+  function renderStats() {
+    document.getElementById('levelDisplay').innerText = `Lv. ${state.level}`;
+    document.getElementById('expNumbers').innerText = `${state.currentExp} / ${EXP_PER_LEVEL}`;
+    document.getElementById('expBarFill').style.width = Math.min(100, (state.currentExp/EXP_PER_LEVEL)*100) + '%';
+    document.getElementById('questCount').innerText = state.questsDone;
+    ['str','agi','end','vit'].forEach(attr => {
+      document.getElementById(attr+'Val').innerText = state[attr];
+      document.getElementById(attr+'Bar').style.width = Math.min(100, state[attr]) + '%';
+    });
+  }
+
+  function updateClaimBtn() {
+    let btn = document.getElementById('claimBtn');
+    let allDone = state.todayChecks.length > 0 && state.todayChecks.every(Boolean);
+    btn.disabled = !allDone || state.lastClaimDate === new Date().toDateString();
+  }
+
+  window.toggleQuest = function(i) {
+    if(state.lastClaimDate === new Date().toDateString()) return;
+    state.todayChecks[i] = !state.todayChecks[i];
+    saveState();
+    buildQuestListDOM();
+    updateClaimBtn();
+    
+    if(state.todayChecks[i]) {
+      // Mainkan SFX Debu Peri
+      sfxCheck.currentTime = 0;
+      sfxCheck.play().catch(e => console.log("Audio autoplay blocked", e));
+    }
+  };
+
+  window.claimQuest = function() {
+    // 1. Mainkan SFX Ledakan Klaim
+    sfxClaim.currentTime = 0;
+    sfxClaim.play().catch(e => console.log(e));
+
+    // 2. Buat Gelombang Kejut (Shockwave)
+    let shockwave = document.createElement('div');
+    shockwave.className = 'magic-shockwave';
+    document.body.appendChild(shockwave);
+    setTimeout(() => shockwave.remove(), 1200);
+
+    let expGain = TODAY_QUESTS.reduce((sum, q) => sum + q.exp, 0);
+    state.currentExp += expGain;
+    let leveledUp = false;
+    
+    while(state.currentExp >= EXP_PER_LEVEL) {
+      state.currentExp -= EXP_PER_LEVEL;
+      state.level++;
+      leveledUp = true;
+    }
+
+    state.questsDone++; state.str++; state.agi++;
+    if(leveledUp) { state.end += 2; state.vit += 2; }
+    
+    state.lastClaimDate = new Date().toDateString();
+    saveState();
+    renderStats();
+    updateClaimBtn();
+
+    // 3. Tampilkan Modal Pewahyuan dengan Delay
+    setTimeout(() => showModal(leveledUp, expGain), 800);
+  };
+
+  function showModal(leveledUp, expGain) {
+    // Mainkan BGM Musik Megah
+    bgmModal.currentTime = 0;
+    bgmModal.play().catch(e => console.log(e));
+
+    const overlay = document.getElementById('modalOverlay');
+    let rewardsHTML = `<span class="reward-chip">+${expGain} EXP</span><span class="reward-chip">AGI +1</span><span class="reward-chip">STR +1</span>`;
+    
+    if(leveledUp) {
+      document.getElementById('modalTitle').innerText = "TAHAP BARU TERCAPAI!";
+      rewardsHTML += `<span class="reward-chip" style="background:#4ab3d4; border-color:#fff;">⬆ LEVEL UP! Lv.${state.level}</span>`;
+      document.getElementById('modalNote').innerText = `"Batasmu hanyalah ilusi. Jiwamu telah berevolusi."`;
+    } else {
+      document.getElementById('modalTitle').innerText = "Ujian Harian Diselesaikan!";
+      document.getElementById('modalNote').innerText = `"Dewa-dewa kuno tersenyum melihat kegigihanmu."`;
+    }
+    
+    document.getElementById('modalRewards').innerHTML = rewardsHTML;
+    overlay.classList.add('active');
+  }
+
+  window.closeModal = function() {
+    document.getElementById('modalOverlay').classList.remove('active');
+    bgmModal.pause();
+  };
+
+  init();
+
+  // Registrasi Service Worker untuk PWA
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js')
+        .then(registration => {
+          console.log('Sihir Service Worker berhasil dipanggil: ', registration.scope);
+        })
+        .catch(err => {
+          console.log('Gagal memanggil Service Worker: ', err);
+        });
+    });
+  }
+})();
+</script>
+</body>
+</html>
